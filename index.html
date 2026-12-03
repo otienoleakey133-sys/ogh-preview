@@ -1,0 +1,1727 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>Ochii Global Holdings Ltd. | Executive Command Centre</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+<style>
+:root {
+  --bg:#07111f;
+  --panel:#101e30;
+  --panel2:#14243a;
+  --blue:#2588ff;
+  --blue2:#1262c7;
+  --gold:#d8b46a;
+  --text:#f2f5fa;
+  --muted:#9aabc0;
+  --border:rgba(255,255,255,.09);
+  --green:#39c98a;
+  --red:#ff7373;
+  --nav-height:76px;
+}
+
+* {box-sizing:border-box;}
+
+html {scroll-behavior:smooth;}
+
+body {
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 15% 5%,rgba(37,136,255,.14),transparent 38%),
+    radial-gradient(ellipse at 90% 90%,rgba(216,180,106,.08),transparent 35%),
+    var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+
+button,input {font:inherit;}
+button {cursor:pointer;}
+.hidden {display:none!important;}
+
+/* AUTHENTICATION */
+
+.page {
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px 16px;
+}
+
+.auth-layout {
+  width:100%;
+  max-width:1050px;
+  display:grid;
+  grid-template-columns:1fr 430px;
+  border:1px solid var(--border);
+  border-radius:22px;
+  overflow:hidden;
+  background:rgba(12,25,42,.94);
+  box-shadow:0 25px 90px rgba(0,0,0,.4);
+}
+
+.brand-panel {
+  padding:52px 42px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  min-height:610px;
+  background:linear-gradient(145deg,rgba(16,54,91,.9),rgba(7,17,31,.97));
+  border-right:1px solid var(--border);
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+
+.logo {
+  width:58px;
+  height:58px;
+  border-radius:16px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(145deg,#e7c77f,#a77b32);
+  color:#101827;
+  font-size:22px;
+  font-weight:900;
+  letter-spacing:-2px;
+  box-shadow:0 8px 25px rgba(216,180,106,.2);
+  flex-shrink:0;
+}
+
+.brand-name {
+  font-size:18px;
+  font-weight:800;
+  letter-spacing:.3px;
+  line-height:1.35;
+}
+
+.brand-sub {
+  color:var(--gold);
+  font-size:11px;
+  letter-spacing:2px;
+  margin-top:5px;
+  text-transform:uppercase;
+}
+
+.brand-message {margin:55px 0;}
+
+.eyebrow {
+  color:var(--gold);
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+.brand-message h1 {
+  font-size:clamp(32px,4vw,49px);
+  line-height:1.12;
+  margin:17px 0;
+  letter-spacing:-1.5px;
+}
+
+.brand-message p {
+  color:#b8c7d9;
+  line-height:1.8;
+  max-width:420px;
+  font-size:14px;
+}
+
+.brand-footer {
+  color:#8294aa;
+  font-size:11px;
+  line-height:1.8;
+}
+
+.auth-panel {
+  padding:45px 34px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+.mobile-brand {
+  display:none;
+  margin-bottom:28px;
+}
+
+.auth-panel h2 {
+  font-size:27px;
+  margin:0 0 9px;
+  letter-spacing:-.6px;
+}
+
+.subtext {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+  margin:0 0 27px;
+}
+
+.field {margin-bottom:17px;}
+
+.field label {
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  color:#c7d3e2;
+  margin-bottom:9px;
+}
+
+.field input {
+  width:100%;
+  padding:14px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  outline:none;
+  background:#091625;
+  color:white;
+  font-size:14px;
+  transition:.2s;
+}
+
+.field input:focus {
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(37,136,255,.12);
+}
+
+.primary-btn {
+  border:0;
+  width:100%;
+  padding:15px;
+  border-radius:10px;
+  color:white;
+  font-weight:800;
+  font-size:14px;
+  background:linear-gradient(100deg,var(--blue2),var(--blue));
+  box-shadow:0 8px 25px rgba(37,136,255,.17);
+  margin-top:5px;
+}
+
+.primary-btn:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+}
+
+.secondary-btn {
+  border:1px solid var(--border);
+  color:#cbd8e8;
+  background:transparent;
+  border-radius:9px;
+  padding:11px 14px;
+  font-size:12px;
+  font-weight:700;
+}
+
+.auth-links {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:20px;
+  font-size:12px;
+}
+
+.link {
+  border:0;
+  background:none;
+  color:#68adff;
+  padding:0;
+  font-size:12px;
+}
+
+.link:hover {color:white;}
+
+.message {
+  display:none;
+  border-radius:9px;
+  padding:12px 13px;
+  font-size:12px;
+  line-height:1.6;
+  margin:0 0 17px;
+  overflow-wrap:anywhere;
+}
+
+.message.show {display:block;}
+
+.message.error {
+  color:#ffc2c2;
+  background:rgba(255,90,90,.1);
+  border:1px solid rgba(255,90,90,.25);
+}
+
+.message.success {
+  color:#a9f2d0;
+  background:rgba(57,201,138,.1);
+  border:1px solid rgba(57,201,138,.25);
+}
+
+.security-note {
+  margin-top:27px;
+  color:#71849b;
+  font-size:10px;
+  line-height:1.7;
+  text-align:center;
+}
+
+/* EXECUTIVE DASHBOARD */
+
+.dashboard {
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+
+.topbar {
+  min-height:70px;
+  padding:12px 28px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  border-bottom:1px solid var(--border);
+  background:rgba(9,22,37,.94);
+  position:sticky;
+  top:0;
+  z-index:20;
+  backdrop-filter:blur(14px);
+}
+
+.top-brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+
+.top-brand .logo {
+  width:43px;
+  height:43px;
+  border-radius:12px;
+  font-size:17px;
+}
+
+.top-brand strong {
+  display:block;
+  font-size:14px;
+}
+
+.top-brand small {
+  color:var(--muted);
+  font-size:10px;
+}
+
+.top-actions {
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+
+.connection {
+  color:var(--green);
+  font-size:11px;
+  font-weight:700;
+}
+
+.dashboard-content {
+  width:100%;
+  max-width:1450px;
+  margin:0 auto;
+  padding:24px 28px 35px;
+  flex:1;
+  padding-bottom:calc(var(--nav-height) + 40px);
+}
+
+/* BOTTOM NAVIGATION */
+
+.main-navigation {
+  position:fixed;
+  left:50%;
+  transform:translateX(-50%);
+  bottom:0;
+  z-index:100;
+  width:min(100%,850px);
+  min-height:var(--nav-height);
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:6px;
+  padding:9px 14px calc(9px + env(safe-area-inset-bottom));
+  background:rgba(9,22,37,.97);
+  border:1px solid var(--border);
+  border-bottom:0;
+  border-radius:17px 17px 0 0;
+  box-shadow:0 -12px 40px rgba(0,0,0,.28);
+  backdrop-filter:blur(18px);
+}
+
+.nav-item {
+  border:1px solid transparent;
+  border-radius:11px;
+  padding:8px 5px;
+  background:transparent;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:700;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:5px;
+  transition:.2s;
+}
+
+.nav-item span {
+  font-size:21px;
+  line-height:1;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  color:white;
+  background:rgba(37,136,255,.14);
+  border-color:rgba(37,136,255,.3);
+}
+
+.dashboard-view {display:none;}
+.dashboard-view.active {display:block;}
+
+/* COMPACT WELCOME */
+
+.welcome {
+  padding:22px 25px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:linear-gradient(110deg,rgba(22,72,121,.55),rgba(12,27,45,.85));
+  margin-bottom:25px;
+}
+
+.welcome h1 {
+  margin:8px 0;
+  font-size:clamp(23px,3vw,32px);
+  letter-spacing:-.7px;
+}
+
+.welcome p {
+  color:#b4c5d9;
+  font-size:12px;
+  line-height:1.7;
+  max-width:650px;
+  margin:7px 0 0;
+}
+
+#welcomeUser {
+  color:var(--gold);
+  font-size:11px;
+}
+
+/* OVERVIEW */
+
+.section-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin:25px 0 15px;
+}
+
+.section-heading h2 {
+  font-size:18px;
+  margin:0;
+}
+
+.section-heading span {
+  color:var(--gold);
+  font-size:10px;
+  letter-spacing:1.3px;
+  text-transform:uppercase;
+}
+
+.overview-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+  margin:18px 0 25px;
+}
+
+.overview-card {
+  background:linear-gradient(145deg,#142943,#0c1929);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:19px;
+  min-width:0;
+}
+
+.metric-icon {
+  font-size:21px;
+  margin-bottom:12px;
+}
+
+.metric-value {
+  font-size:25px;
+  font-weight:800;
+  letter-spacing:-1px;
+  color:white;
+}
+
+.metric-label {
+  color:var(--muted);
+  font-size:11px;
+  margin-top:7px;
+}
+
+.metric-status {
+  color:var(--gold);
+  font-size:9px;
+  margin-top:11px;
+  letter-spacing:.8px;
+  text-transform:uppercase;
+}
+
+/* SUBSIDIARIES */
+
+.subsidiary-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+}
+
+.sub-card {
+  min-height:145px;
+  padding:19px;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:linear-gradient(145deg,var(--panel2),#0c1929);
+  transition:transform .2s,border-color .2s;
+}
+
+.sub-card:hover {
+  transform:translateY(-3px);
+  border-color:rgba(37,136,255,.5);
+}
+
+.sub-icon {font-size:24px;}
+
+.sub-card h3 {
+  margin:13px 0 7px;
+  font-size:13px;
+}
+
+.sub-card p {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+  margin:0;
+}
+
+/* REPORTS AND MORE */
+
+.content-panel {
+  background:linear-gradient(145deg,var(--panel2),#0c1929);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:23px;
+  margin-bottom:15px;
+}
+
+.content-panel h3 {
+  margin:0 0 10px;
+  font-size:15px;
+}
+
+.content-panel p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.8;
+}
+
+.more-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+
+.more-card {
+  padding:20px;
+  border:1px solid var(--border);
+  background:linear-gradient(145deg,var(--panel2),#0c1929);
+  border-radius:13px;
+}
+
+.more-icon {font-size:23px;}
+
+.more-card h3 {
+  font-size:14px;
+  margin:12px 0 7px;
+}
+
+.more-card p {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.7;
+  margin:0;
+}
+
+.foundation-note {
+  margin-top:20px;
+  padding:16px;
+  border:1px solid rgba(216,180,106,.2);
+  border-radius:12px;
+  background:rgba(216,180,106,.045);
+  color:#b9c5d4;
+  font-size:11px;
+  line-height:1.8;
+}
+
+.foundation-note strong {color:var(--gold);}
+.registry-status {margin-top:16px;}
+.sub-status {display:inline-block;margin-top:10px;color:var(--gold);font-size:10px;text-transform:uppercase;letter-spacing:.7px;}
+
+.footer {
+  margin-top:auto;
+  border-top:1px solid var(--border);
+  padding:16px 20px calc(var(--nav-height) + 15px);
+  text-align:center;
+  color:#72849a;
+  font-size:10px;
+  line-height:1.8;
+}
+
+/* TABLET */
+
+@media(max-width:850px) {
+  .auth-layout {
+    max-width:480px;
+    grid-template-columns:1fr;
+  }
+
+  .brand-panel {display:none;}
+  .mobile-brand {display:flex;}
+  .auth-panel {padding:34px 25px;}
+
+  .overview-grid,
+  .subsidiary-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .dashboard-content {padding-left:20px;padding-right:20px;}
+}
+
+/* MOBILE */
+
+@media(max-width:520px) {
+  :root {--nav-height:72px;}
+
+  .page {padding:12px;}
+  .auth-layout {border-radius:15px;}
+  .auth-panel {padding:28px 21px;}
+
+  .topbar {
+    min-height:62px;
+    padding:10px 14px;
+    flex-wrap:nowrap;
+  }
+
+  .top-brand {gap:9px;}
+  .top-brand .logo {
+    width:37px;
+    height:37px;
+    font-size:15px;
+  }
+
+  .top-brand strong {font-size:11px;}
+  .top-brand small {font-size:9px;}
+  .top-actions {gap:7px;}
+  .connection {font-size:9px;}
+  .secondary-btn {padding:9px;font-size:10px;}
+
+  .dashboard-content {
+    padding:15px 13px 30px;
+    padding-bottom:calc(var(--nav-height) + 38px + env(safe-area-inset-bottom));
+  }
+
+  .welcome {
+    padding:19px 17px;
+    margin-bottom:21px;
+  }
+
+  .welcome h1 {font-size:25px;}
+  .welcome p {font-size:11px;}
+
+  .overview-grid {gap:9px;}
+  .overview-card {padding:14px;}
+  .metric-icon {font-size:19px;}
+  .metric-value {font-size:22px;}
+  .metric-label {font-size:10px;}
+  .metric-status {font-size:8px;}
+
+  .main-navigation {
+    width:100%;
+    min-height:var(--nav-height);
+    border-radius:15px 15px 0 0;
+    padding-left:9px;
+    padding-right:9px;
+  }
+
+  .nav-item {
+    padding:7px 2px;
+    font-size:10px;
+    gap:5px;
+  }
+
+  .nav-item span {font-size:20px;}
+
+  .subsidiary-grid {gap:9px;}
+
+  .sub-card {
+    padding:14px;
+    min-height:140px;
+  }
+
+  .sub-card h3 {font-size:12px;}
+  .sub-card p {font-size:10px;}
+
+  .section-heading h2 {font-size:16px;}
+  .section-heading span {font-size:8px;}
+  .more-grid {grid-template-columns:1fr;}
+  .content-panel {padding:18px;}
+}
+
+/* SMALL PHONES */
+
+@media(max-width:360px) {
+  .top-brand strong {font-size:10px;}
+  .top-actions {gap:5px;}
+  .secondary-btn {padding:8px 7px;}
+  .overview-card {padding:11px;}
+  .metric-value {font-size:20px;}
+  .nav-item {font-size:9px;}
+}
+</style>
+</head>
+
+<body>
+
+<div id="previewNotice" role="status" style="position:sticky;top:0;z-index:9999;padding:9px 14px;text-align:center;background:#8b6a2b;color:#fff;font:700 12px Arial,sans-serif;letter-spacing:.4px;">
+  OGH PREVIEW ENVIRONMENT — TESTING ONLY · NOT THE PRODUCTION SITE
+</div>
+
+
+<!-- AUTHENTICATION -->
+
+<main id="authPage" class="page">
+<div class="auth-layout">
+
+<section class="brand-panel">
+  <div class="brand">
+    <div class="logo">OGH</div>
+    <div>
+      <div class="brand-name">Ochii Global<br>Holdings Ltd.</div>
+      <div class="brand-sub">Strategic Capital & Innovation</div>
+    </div>
+  </div>
+
+  <div class="brand-message">
+    <div class="eyebrow">Global Vision · Lasting Impact</div>
+    <h1>Building a<br>Global Legacy.</h1>
+    <p>
+      A central platform for strategic leadership,
+      capital allocation, innovation and sustainable
+      growth across the Ochii Global Holdings group.
+    </p>
+  </div>
+
+  <div class="brand-footer">
+    DISCIPLINE · INNOVATION · LEADERSHIP · INTEGRITY<br>
+    LONG-TERM THINKING · STRATEGIC GROWTH
+  </div>
+</section>
+
+<section class="auth-panel">
+
+  <div class="mobile-brand">
+    <div class="brand">
+      <div class="logo">OGH</div>
+      <div>
+        <div class="brand-name">Ochii Global Holdings Ltd.</div>
+        <div class="brand-sub">Strategic Capital & Innovation</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="messageBox" class="message"></div>
+
+  <div id="loginScreen">
+    <h2>Welcome back</h2>
+    <p class="subtext">
+      Sign in to access the OGH Executive Command Centre.
+    </p>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginEmail">Email address</label>
+        <input id="loginEmail" type="email"
+          placeholder="name@example.com"
+          autocomplete="email" required>
+      </div>
+
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password"
+          placeholder="Enter your password"
+          autocomplete="current-password" required>
+      </div>
+
+      <button class="primary-btn" id="loginButton" type="submit">
+        Sign in securely
+      </button>
+    </form>
+
+    <div class="auth-links">
+      <button class="link" type="button" data-screen="forgot">Forgot password?</button>
+      <button class="link" type="button" data-screen="signup">Create an account</button>
+    </div>
+  </div>
+
+  <div id="signupScreen" class="hidden">
+    <h2>Create your account</h2>
+    <p class="subtext">
+      Register an account to begin accessing the OGH platform.
+    </p>
+
+    <form id="signupForm">
+      <div class="field">
+        <label for="signupName">Full name</label>
+        <input id="signupName" type="text"
+          placeholder="Your full name"
+          autocomplete="name" required>
+      </div>
+
+      <div class="field">
+        <label for="signupEmail">Email address</label>
+        <input id="signupEmail" type="email"
+          placeholder="name@example.com"
+          autocomplete="email" required>
+      </div>
+
+      <div class="field">
+        <label for="signupPassword">Create password</label>
+        <input id="signupPassword" type="password"
+          placeholder="At least 8 characters"
+          autocomplete="new-password" minlength="8" required>
+      </div>
+
+      <div class="field">
+        <label for="signupConfirm">Confirm password</label>
+        <input id="signupConfirm" type="password"
+          placeholder="Repeat your password"
+          autocomplete="new-password" minlength="8" required>
+      </div>
+
+      <button class="primary-btn" id="signupButton" type="submit">
+        Create account
+      </button>
+    </form>
+
+    <div class="auth-links">
+      <button class="link" type="button" data-screen="login">Back to sign in</button>
+    </div>
+  </div>
+
+  <div id="forgotScreen" class="hidden">
+    <h2>Reset your password</h2>
+    <p class="subtext">
+      Enter your registered email address. We will send
+      instructions if the account exists.
+    </p>
+
+    <form id="forgotForm">
+      <div class="field">
+        <label for="forgotEmail">Email address</label>
+        <input id="forgotEmail" type="email"
+          placeholder="name@example.com"
+          autocomplete="email" required>
+      </div>
+
+      <button class="primary-btn" id="forgotButton" type="submit">
+        Send reset instructions
+      </button>
+    </form>
+
+    <div class="auth-links">
+      <button class="link" type="button" data-screen="login">Back to sign in</button>
+    </div>
+  </div>
+
+  <div id="resetScreen" class="hidden">
+    <h2>Choose a new password</h2>
+    <p class="subtext">
+      Enter and confirm your new password below.
+    </p>
+
+    <form id="resetForm">
+      <div class="field">
+        <label for="newPassword">New password</label>
+        <input id="newPassword" type="password"
+          placeholder="At least 8 characters"
+          autocomplete="new-password" minlength="8" required>
+      </div>
+
+      <div class="field">
+        <label for="confirmNewPassword">Confirm new password</label>
+        <input id="confirmNewPassword" type="password"
+          placeholder="Repeat your password"
+          autocomplete="new-password" minlength="8" required>
+      </div>
+
+      <button class="primary-btn" id="resetButton" type="submit">
+        Update password
+      </button>
+    </form>
+  </div>
+
+  <div class="security-note">
+    Secure connection · Supabase authentication<br>
+    Ochii Global Holdings Ltd. © 2026
+  </div>
+
+</section>
+</div>
+</main>
+
+<!-- EXECUTIVE COMMAND CENTRE -->
+
+<div id="dashboardPage" class="dashboard hidden">
+
+<header class="topbar">
+  <div class="top-brand">
+    <div class="logo">OGH</div>
+    <div>
+      <strong>Ochii Global Holdings Ltd.</strong>
+      <small>Executive Command Centre</small>
+    </div>
+  </div>
+
+  <div class="top-actions">
+    <span class="connection">● Authenticated</span>
+    <button id="logoutButton" class="secondary-btn" type="button">
+      Sign out
+    </button>
+  </div>
+</header>
+
+<main class="dashboard-content">
+
+  <!-- HOME -->
+
+  <section id="homeView" class="dashboard-view active">
+
+    <section class="welcome">
+      <div class="eyebrow">Executive Dashboard</div>
+      <h1>Welcome to OGH</h1>
+      <p id="welcomeUser"></p>
+    </section>
+
+    <div class="section-heading">
+      <h2>Group Overview</h2>
+      <span>Executive snapshot</span>
+    </div>
+
+    <section class="overview-grid">
+
+      <article class="overview-card">
+        <div class="metric-icon">🏢</div>
+        <div class="metric-value" id="groupSubsidiaryCount">—</div>
+        <div class="metric-label">Registered subsidiaries</div>
+        <div class="metric-status" id="groupSubsidiaryStatus">Loading verified registry</div>
+      </article>
+
+      <article class="overview-card">
+        <div class="metric-icon">👥</div>
+        <div class="metric-value">—</div>
+        <div class="metric-label">Total employees</div>
+        <div class="metric-status">Awaiting employee registry</div>
+      </article>
+
+      <article class="overview-card">
+        <div class="metric-icon">🚀</div>
+        <div class="metric-value">—</div>
+        <div class="metric-label">Active projects</div>
+        <div class="metric-status">Awaiting project registry</div>
+      </article>
+
+      <article class="overview-card">
+        <div class="metric-icon">🌍</div>
+        <div class="metric-value">—</div>
+        <div class="metric-label">Global presence</div>
+        <div class="metric-status">Awaiting location registry</div>
+      </article>
+
+    </section>
+
+    <div class="foundation-note">
+      <strong>Executive information:</strong>
+      Group figures will be connected to verified company records
+      as employee, project and global operations systems are developed.
+    </div>
+
+  </section>
+
+  <!-- BUSINESSES -->
+
+  <section id="businessesView" class="dashboard-view">
+
+    <div class="section-heading">
+      <h2>Business Units</h2>
+      <span>Eight subsidiaries</span>
+    </div>
+
+    <p class="subtext">
+      Explore the independent business units operating under
+      Ochii Global Holdings Ltd.
+    </p>
+
+    <section id="subsidiaryGrid" class="subsidiary-grid" aria-live="polite"></section>
+    <div id="registryStatus" class="foundation-note registry-status" role="status" aria-live="polite">Corporate registry: waiting for authenticated database access.</div>
+
+    <div class="foundation-note">
+      <strong>Group structure:</strong>
+      OGH Capital Markets and OGH Financial Services are
+      independent subsidiaries with separate business functions.
+    </div>
+
+  </section>
+
+  <!-- REPORTS -->
+
+  <section id="reportsView" class="dashboard-view">
+
+    <div class="section-heading">
+      <h2>Reports & Analytics</h2>
+      <span>Group intelligence</span>
+    </div>
+
+    <div class="content-panel">
+      <h3>Group Performance Reports</h3>
+      <p>
+        A central reporting area for consolidated subsidiary
+        performance, financial results, operational progress
+        and strategic objectives.
+      </p>
+      <div class="metric-status">
+        Reporting system — under development
+      </div>
+    </div>
+
+    <div class="content-panel">
+      <h3>Business Unit Reports</h3>
+      <p>
+        Each subsidiary will have its own reporting records,
+        with approved group-wide visibility and controlled editing.
+      </p>
+      <div class="metric-status">
+        Business reporting — under development
+      </div>
+    </div>
+
+  </section>
+
+  <!-- MORE -->
+
+  <section id="moreView" class="dashboard-view">
+
+    <div class="section-heading">
+      <h2>More Corporate Functions</h2>
+      <span>Executive workspace</span>
+    </div>
+
+    <section class="more-grid">
+
+      <article class="more-card">
+        <div class="more-icon">💰</div>
+        <h3>Financial Dashboard</h3>
+        <p>
+          Group finances, budgets, revenue, expenses
+          and consolidated financial reporting.
+        </p>
+      </article>
+
+      <article class="more-card">
+        <div class="more-icon">📊</div>
+        <h3>Trading & Investments</h3>
+        <p>
+          Investment portfolio oversight, trading activity,
+          asset allocation and investment performance.
+        </p>
+      </article>
+
+      <article class="more-card">
+        <div class="more-icon">🏛️</div>
+        <h3>Departments</h3>
+        <p>
+          Corporate departments, responsibilities,
+          workforce structure and internal operations.
+        </p>
+      </article>
+
+      <article class="more-card">
+        <div class="more-icon">🔐</div>
+        <h3>Settings & Security</h3>
+        <p>
+          Account settings, access management,
+          security controls and authorised permissions.
+        </p>
+      </article>
+
+    </section>
+
+    <div class="foundation-note">
+      <strong>Access control principle:</strong>
+      Authenticated employees will have approved group-wide
+      viewing access. Editing and administrative operations
+      will require separately assigned permissions.
+    </div>
+
+  </section>
+
+</main>
+
+<footer class="footer">
+  OCHII GLOBAL HOLDINGS LTD. · STRATEGIC CAPITAL & INNOVATION<br>
+  BUILDING TOMORROW TOGETHER
+</footer>
+
+<!-- FIXED BOTTOM NAVIGATION -->
+
+<nav class="main-navigation" aria-label="Main dashboard navigation">
+
+  <button class="nav-item active" type="button" data-view="homeView">
+    <span>⌂</span>
+    Home
+  </button>
+
+  <button class="nav-item" type="button" data-view="businessesView">
+    <span>▦</span>
+    Businesses
+  </button>
+
+  <button class="nav-item" type="button" data-view="reportsView">
+    <span>▤</span>
+    Reports
+  </button>
+
+  <button class="nav-item" type="button" data-view="moreView">
+    <span>☰</span>
+    More
+  </button>
+
+</nav>
+
+</div>
+
+<script>
+"use strict";
+
+/* SUPABASE CONNECTION */
+
+const SUPABASE_URL =
+  "https://zkccbcyoomkyzktjpkfv.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_aoQ5TUEOZC81WAX6OHuU9w_Zh2QsOwF";
+
+const SITE_URL =
+  "https://otienoleakey133-sys.github.io/ogh-preview/";
+
+let client = null;
+let recoveryMode = false;
+
+const authPage = document.getElementById("authPage");
+const dashboardPage = document.getElementById("dashboardPage");
+const messageBox = document.getElementById("messageBox");
+
+const screens = [
+  "loginScreen",
+  "signupScreen",
+  "forgotScreen",
+  "resetScreen"
+];
+
+/* UI HELPERS */
+
+function showMessage(message,type="error") {
+  messageBox.textContent = message;
+  messageBox.className = "message show " + type;
+}
+
+function clearMessage() {
+  messageBox.textContent = "";
+  messageBox.className = "message";
+}
+
+function showScreen(screenName) {
+  clearMessage();
+
+  screens.forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+
+  const target = document.getElementById(screenName);
+
+  if (target) {
+    target.classList.remove("hidden");
+  }
+}
+
+function setLoading(buttonId,loading,loadingText,normalText) {
+  const button = document.getElementById(buttonId);
+  button.disabled = loading;
+  button.textContent = loading ? loadingText : normalText;
+}
+
+function showDashboard(user) {
+  authPage.classList.add("hidden");
+  dashboardPage.classList.remove("hidden");
+
+  const email = user && user.email ? user.email : "";
+
+  const name = user &&
+    user.user_metadata &&
+    user.user_metadata.full_name
+    ? user.user_metadata.full_name
+    : email;
+
+  document.getElementById("welcomeUser").textContent =
+    "Signed in as: " + name;
+
+  openDashboardView("homeView");
+  loadCorporateRegistry(user);
+}
+
+function showAuthentication() {
+  dashboardPage.classList.add("hidden");
+  authPage.classList.remove("hidden");
+  showScreen("loginScreen");
+}
+
+function getErrorMessage(error) {
+  if (!error) return "An unexpected error occurred.";
+
+  return error.message ||
+    error.error_description ||
+    "An unexpected error occurred. Please try again.";
+}
+
+/* DASHBOARD NAVIGATION */
+
+function openDashboardView(viewId) {
+
+  const allowedViews = [
+    "homeView",
+    "businessesView",
+    "reportsView",
+    "moreView"
+  ];
+
+  if (!allowedViews.includes(viewId)) return;
+
+  document.querySelectorAll(".dashboard-view").forEach(view => {
+    view.classList.remove("active");
+  });
+
+  document.querySelectorAll(".nav-item").forEach(button => {
+    button.classList.remove("active");
+  });
+
+  const selectedView = document.getElementById(viewId);
+
+  if (selectedView) {
+    selectedView.classList.add("active");
+  }
+
+  const selectedButton = document.querySelector(
+    '.nav-item[data-view="' + viewId + '"]'
+  );
+
+  if (selectedButton) {
+    selectedButton.classList.add("active");
+  }
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+}
+
+document.querySelectorAll(".nav-item[data-view]").forEach(button => {
+  button.addEventListener("click",function() {
+    openDashboardView(this.getAttribute("data-view"));
+  });
+});
+
+/* INITIALIZE SUPABASE */
+
+function initializeSupabase() {
+
+  if (!window.supabase || !window.supabase.createClient) {
+    showMessage(
+      "The Supabase library could not load. Check your internet connection and refresh the page."
+    );
+    return false;
+  }
+
+  try {
+
+    client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY,
+      {
+        auth:{
+          autoRefreshToken:true,
+          persistSession:true,
+          detectSessionInUrl:true,
+          flowType:"pkce"
+        }
+      }
+    );
+
+    return true;
+
+  } catch(error) {
+
+    showMessage(
+      "Supabase initialization failed: " + getErrorMessage(error)
+    );
+
+    return false;
+  }
+}
+
+async function loadCorporateRegistry(user) {
+  if (!client || !user || !user.id) return;
+  const grid = document.getElementById("subsidiaryGrid");
+  const status = document.getElementById("registryStatus");
+  const count = document.getElementById("groupSubsidiaryCount");
+  const countStatus = document.getElementById("groupSubsidiaryStatus");
+  const companyId = "6b643edf-ec87-49ef-aa30-07b698df8b95";
+  try {
+    status.textContent = "Loading verified OGH corporate records…";
+    const company = await client.from("companies").select("id,legal_name,status").eq("id",companyId).single();
+    if (company.error) throw company.error;
+    if (!company.data || company.data.id !== companyId || company.data.status !== "active") {
+      throw new Error("The active OGH parent company could not be verified.");
+    }
+    const result = await client.from("subsidiaries").select("id,code,name,description,status").eq("company_id",companyId);
+    if (result.error) throw result.error;
+    const items = result.data || [];
+    const order = ["CAPITAL_MARKETS","FINANCIAL_SERVICES","TECHNOLOGIES","ENERGY","AGRI_VENTURES","HEALTHCARE","INFRASTRUCTURE","MEDIA"];
+    const returnedCodes = items.map(item => item.code);
+    const expectedCodesPresent = order.every(code => returnedCodes.includes(code));
+    const noDuplicateCodes = new Set(returnedCodes).size === returnedCodes.length;
+    if (items.length !== 8 || !expectedCodesPresent || !noDuplicateCodes || items.some(item => item.status !== "active")) {
+      throw new Error("The subsidiary registry did not match the approved baseline of eight distinct active OGH subsidiaries.");
+    }
+    const icons = {CAPITAL_MARKETS:"📈",FINANCIAL_SERVICES:"🏦",TECHNOLOGIES:"💻",ENERGY:"⚡",AGRI_VENTURES:"🌱",HEALTHCARE:"🏥",INFRASTRUCTURE:"🏗️",MEDIA:"🎥"};
+    const descriptions = {CAPITAL_MARKETS:"Capital markets, investment and market opportunities.",FINANCIAL_SERVICES:"Financial services and financial solutions.",TECHNOLOGIES:"Technology, digital systems and innovation.",ENERGY:"Energy development and sustainable power.",AGRI_VENTURES:"Agriculture, food systems and agribusiness.",HEALTHCARE:"Healthcare services and medical innovation.",INFRASTRUCTURE:"Infrastructure, construction and development.",MEDIA:"Media, communication and content development."};
+    items.sort((x,y)=>order.indexOf(x.code)-order.indexOf(y.code));
+    const active = items.filter(x=>x.status==="active").length;
+    count.textContent = String(items.length);
+    countStatus.textContent = active + " active · Supabase verified";
+    const safe = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    grid.innerHTML = items.length ? items.map(x=>'<article class="sub-card"><div class="sub-icon">'+(icons[x.code]||"🏢")+'</div><h3>'+safe(x.name)+'</h3><p>'+safe(x.description||descriptions[x.code]||"Registered OGH business unit.")+'</p><span class="sub-status">'+safe(x.status)+'</span></article>').join("") : '<article class="content-panel"><h3>No subsidiary records found</h3><p>No records were returned for the OGH parent company.</p></article>';
+    status.innerHTML = "<strong>Corporate registry verified:</strong> "+safe(company.data.legal_name)+" · "+items.length+" subsidiary records · "+active+" active. Read-only.";
+  } catch (error) {
+    count.textContent = "—";
+    countStatus.textContent = "Registry unavailable";
+    grid.innerHTML = '<article class="content-panel"><h3>Unable to load corporate records</h3><p>No static subsidiary list has been substituted. Refresh and try again.</p></article>';
+    status.textContent = "Corporate registry unavailable: " + (error.message || "Database request failed.");
+  }
+}
+
+/* LOGIN */
+
+document.getElementById("loginForm")
+.addEventListener("submit",async function(event) {
+
+  event.preventDefault();
+  clearMessage();
+
+  if (!client) {
+    showMessage("Supabase is not connected. Refresh the page.");
+    return;
+  }
+
+  const email =
+    document.getElementById("loginEmail").value.trim();
+
+  const password =
+    document.getElementById("loginPassword").value;
+
+  setLoading(
+    "loginButton",true,"Signing in...","Sign in securely"
+  );
+
+  try {
+
+    const {data,error} =
+      await client.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) throw error;
+
+    if (data.user) {
+      showDashboard(data.user);
+    }
+
+  } catch(error) {
+
+    showMessage("Login failed: " + getErrorMessage(error));
+
+  } finally {
+
+    setLoading(
+      "loginButton",false,"Signing in...","Sign in securely"
+    );
+  }
+});
+
+/* CREATE ACCOUNT */
+
+document.getElementById("signupForm")
+.addEventListener("submit",async function(event) {
+
+  event.preventDefault();
+  clearMessage();
+
+  if (!client) {
+    showMessage("Supabase is not connected. Refresh the page.");
+    return;
+  }
+
+  const name =
+    document.getElementById("signupName").value.trim();
+
+  const email =
+    document.getElementById("signupEmail").value.trim();
+
+  const password =
+    document.getElementById("signupPassword").value;
+
+  const confirmPassword =
+    document.getElementById("signupConfirm").value;
+
+  if (password.length < 8) {
+    showMessage("Your password must contain at least 8 characters.");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showMessage("The passwords do not match.");
+    return;
+  }
+
+  setLoading(
+    "signupButton",true,"Creating account...","Create account"
+  );
+
+  try {
+
+    const {data,error} = await client.auth.signUp({
+      email,
+      password,
+      options:{
+        data:{
+          full_name:name
+        },
+        emailRedirectTo:SITE_URL
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session && data.user) {
+
+      showDashboard(data.user);
+
+    } else {
+
+      showMessage(
+        "Your registration request was received. Check your email for the confirmation link before signing in.",
+        "success"
+      );
+
+      document.getElementById("loginEmail").value = email;
+      showScreen("loginScreen");
+    }
+
+  } catch(error) {
+
+    showMessage(
+      "Account creation failed: " + getErrorMessage(error)
+    );
+
+  } finally {
+
+    setLoading(
+      "signupButton",false,"Creating account...","Create account"
+    );
+  }
+});
+
+/* FORGOT PASSWORD */
+
+document.getElementById("forgotForm")
+.addEventListener("submit",async function(event) {
+
+  event.preventDefault();
+  clearMessage();
+
+  if (!client) {
+    showMessage("Supabase is not connected. Refresh the page.");
+    return;
+  }
+
+  const email =
+    document.getElementById("forgotEmail").value.trim();
+
+  setLoading(
+    "forgotButton",
+    true,
+    "Sending instructions...",
+    "Send reset instructions"
+  );
+
+  try {
+
+    const {error} =
+      await client.auth.resetPasswordForEmail(email,{
+        redirectTo:SITE_URL
+      });
+
+    if (error) throw error;
+
+    showMessage(
+      "If an account exists for that email, password reset instructions have been sent. Check your inbox.",
+      "success"
+    );
+
+  } catch(error) {
+
+    showMessage(
+      "Password reset request failed: " + getErrorMessage(error)
+    );
+
+  } finally {
+
+    setLoading(
+      "forgotButton",
+      false,
+      "Sending instructions...",
+      "Send reset instructions"
+    );
+  }
+});
+
+/* UPDATE PASSWORD */
+
+document.getElementById("resetForm")
+.addEventListener("submit",async function(event) {
+
+  event.preventDefault();
+  clearMessage();
+
+  if (!client) {
+    showMessage("Supabase is not connected. Refresh the page.");
+    return;
+  }
+
+  const password =
+    document.getElementById("newPassword").value;
+
+  const confirmPassword =
+    document.getElementById("confirmNewPassword").value;
+
+  if (password.length < 8) {
+    showMessage("Your new password must contain at least 8 characters.");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showMessage("The new passwords do not match.");
+    return;
+  }
+
+  setLoading(
+    "resetButton",true,"Updating password...","Update password"
+  );
+
+  try {
+
+    const {error} = await client.auth.updateUser({
+      password
+    });
+
+    if (error) throw error;
+
+    recoveryMode = false;
+
+    showMessage(
+      "Your password has been updated successfully. You can now sign in with your new password.",
+      "success"
+    );
+
+    showScreen("loginScreen");
+
+  } catch(error) {
+
+    showMessage(
+      "Password update failed: " + getErrorMessage(error)
+    );
+
+  } finally {
+
+    setLoading(
+      "resetButton",false,"Updating password...","Update password"
+    );
+  }
+});
+
+/* AUTHENTICATION SCREEN LINKS */
+
+document.querySelectorAll("[data-screen]")
+.forEach(button => {
+
+  button.addEventListener("click",function() {
+
+    const screen = this.getAttribute("data-screen");
+
+    showScreen(screen + "Screen");
+  });
+});
+
+/* LOGOUT */
+
+document.getElementById("logoutButton")
+.addEventListener("click",async function() {
+
+  if (!client) return;
+
+  this.disabled = true;
+  this.textContent = "Signing out...";
+
+  try {
+
+    const {error} = await client.auth.signOut();
+
+    if (error) throw error;
+
+    showAuthentication();
+
+  } catch(error) {
+
+    alert("Sign out failed: " + getErrorMessage(error));
+
+  } finally {
+
+    this.disabled = false;
+    this.textContent = "Sign out";
+  }
+});
+
+/* EXISTING AUTHENTICATION SESSION */
+
+async function checkExistingSession() {
+
+  if (!client) return;
+
+  try {
+
+    const {data,error} = await client.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session && data.session.user) {
+
+      if (!recoveryMode) {
+        showDashboard(data.session.user);
+      }
+    }
+
+  } catch(error) {
+
+    showMessage(
+      "Session check failed: " + getErrorMessage(error)
+    );
+  }
+}
+
+/* AUTHENTICATION SESSION LISTENER */
+
+function listenForAuthChanges() {
+
+  if (!client) return;
+
+  client.auth.onAuthStateChange((event,session) => {
+
+    if (event === "PASSWORD_RECOVERY") {
+
+      recoveryMode = true;
+
+      authPage.classList.remove("hidden");
+      dashboardPage.classList.add("hidden");
+
+      showScreen("resetScreen");
+      return;
+    }
+
+    if (event === "SIGNED_OUT") {
+
+      recoveryMode = false;
+      showAuthentication();
+      return;
+    }
+
+    if (
+      event === "SIGNED_IN" ||
+      event === "INITIAL_SESSION" ||
+      event === "USER_UPDATED"
+    ) {
+
+      if (session && session.user && !recoveryMode) {
+        showDashboard(session.user);
+      }
+    }
+  });
+}
+
+/* START APPLICATION */
+
+async function startApplication() {
+
+  const initialized = initializeSupabase();
+
+  if (!initialized) return;
+
+  listenForAuthChanges();
+
+  await checkExistingSession();
+}
+
+startApplication();
+
+</script>
+
+</body>
+</html>
+
+<!-- Trigger automated PR validation; no application behavior changed. -->
