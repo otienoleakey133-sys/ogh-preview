@@ -1187,23 +1187,23 @@ function setLoading(buttonId,loading,loadingText,normalText) {
   button.textContent = loading ? loadingText : normalText;
 }
 
-function showDashboard(user) {
+let activeSessionUserId = null;
+let sessionActivationToken = 0;
+
+function showDashboard(user, profile) {
   authPage.classList.add("hidden");
   dashboardPage.classList.remove("hidden");
 
-  const email = user && user.email ? user.email : "";
-
-  const name = user &&
-    user.user_metadata &&
-    user.user_metadata.full_name
-    ? user.user_metadata.full_name
-    : email;
+  const name = profile.full_name || user.email || "OGH user";
+  const title = profile.job_title || "Authorised account";
+  const emailStatus = user.email_confirmed_at
+    ? "Email verified"
+    : "Email confirmation pending";
 
   document.getElementById("welcomeUser").textContent =
-    "Signed in as: " + name;
+    name + " · " + title + " · Verified OGH owner · " + emailStatus;
 
   openDashboardView("homeView");
-  loadCorporateRegistry(user);
 }
 
 function showAuthentication() {
@@ -1379,9 +1379,7 @@ document.getElementById("loginForm")
 
     if (error) throw error;
 
-    if (data.user) {
-      showDashboard(data.user);
-    }
+    // The central auth listener verifies the profile and owner membership.
 
   } catch(error) {
 
@@ -1451,7 +1449,7 @@ document.getElementById("signupForm")
 
     if (data.session && data.user) {
 
-      showDashboard(data.user);
+      // The central auth listener verifies the profile and owner membership.
 
     } else {
 
@@ -1638,67 +1636,99 @@ document.getElementById("logoutButton")
   }
 });
 
-/* EXISTING AUTHENTICATION SESSION */
+/* CENTRAL AUTHENTICATION + DATABASE IDENTITY VERIFICATION */
 
-async function checkExistingSession() {
+async function activateVerifiedSession(user) {
+  if (!client || !user || !user.id || recoveryMode) return;
 
-  if (!client) return;
+  if (activeSessionUserId === user.id &&
+      !dashboardPage.classList.contains("hidden")) return;
+
+  const token = ++sessionActivationToken;
+  activeSessionUserId = user.id;
+  dashboardPage.classList.add("hidden");
+  authPage.classList.remove("hidden");
+  showMessage("Verifying your OGH account and access…", "success");
 
   try {
-
-    const {data,error} = await client.auth.getSession();
-
-    if (error) throw error;
-
-    if (data.session && data.session.user) {
-
-      if (!recoveryMode) {
-        showDashboard(data.session.user);
-      }
+    if (!user.email_confirmed_at) {
+      throw new Error("Your email address is not confirmed. Please use the confirmation link sent to your inbox.");
     }
 
-  } catch(error) {
+    const profileResult = await client
+      .from("profiles")
+      .select("id,full_name,email,job_title")
+      .eq("id", user.id)
+      .maybeSingle();
 
-    showMessage(
-      "Session check failed: " + getErrorMessage(error)
-    );
+    if (profileResult.error) throw profileResult.error;
+    if (!profileResult.data || profileResult.data.id !== user.id) {
+      throw new Error("Your OGH profile record could not be verified. Contact the OGH administrator.");
+    }
+
+    const membershipResult = await client
+      .from("memberships")
+      .select("id,role,status,subsidiary_id")
+      .eq("user_id", user.id)
+      .eq("company_id", "6b643edf-ec87-49ef-aa30-07b698df8b95")
+      .eq("role", "owner")
+      .eq("status", "active")
+      .is("subsidiary_id", null)
+      .maybeSingle();
+
+    if (membershipResult.error) throw membershipResult.error;
+    if (!membershipResult.data ||
+        membershipResult.data.role !== "owner" ||
+        membershipResult.data.status !== "active" ||
+        membershipResult.data.subsidiary_id !== null) {
+      throw new Error("This account does not have an active parent-level OGH owner appointment. Dashboard access is restricted.");
+    }
+
+    if (token !== sessionActivationToken) return;
+    clearMessage();
+    showDashboard(user, profileResult.data);
+    await loadCorporateRegistry(user);
+  } catch (error) {
+    if (token !== sessionActivationToken) return;
+    activeSessionUserId = null;
+    dashboardPage.classList.add("hidden");
+    authPage.classList.remove("hidden");
+    showScreen("loginScreen");
+    showMessage("Account verification failed: " + getErrorMessage(error));
   }
 }
 
 /* AUTHENTICATION SESSION LISTENER */
 
 function listenForAuthChanges() {
-
   if (!client) return;
 
-  client.auth.onAuthStateChange((event,session) => {
-
+  client.auth.onAuthStateChange((event, session) => {
     if (event === "PASSWORD_RECOVERY") {
-
       recoveryMode = true;
-
+      sessionActivationToken++;
+      activeSessionUserId = null;
       authPage.classList.remove("hidden");
       dashboardPage.classList.add("hidden");
-
       showScreen("resetScreen");
       return;
     }
 
     if (event === "SIGNED_OUT") {
-
       recoveryMode = false;
+      sessionActivationToken++;
+      activeSessionUserId = null;
       showAuthentication();
       return;
     }
 
-    if (
-      event === "SIGNED_IN" ||
-      event === "INITIAL_SESSION" ||
-      event === "USER_UPDATED"
-    ) {
-
+    if (event === "INITIAL_SESSION" ||
+        event === "SIGNED_IN" ||
+        event === "TOKEN_REFRESHED" ||
+        event === "USER_UPDATED") {
       if (session && session.user && !recoveryMode) {
-        showDashboard(session.user);
+        // Defer database requests until Supabase releases its auth callback lock.
+        Promise.resolve().then(() => activateVerifiedSession(session.user));
       }
     }
   });
@@ -1706,15 +1736,10 @@ function listenForAuthChanges() {
 
 /* START APPLICATION */
 
-async function startApplication() {
-
+function startApplication() {
   const initialized = initializeSupabase();
-
   if (!initialized) return;
-
   listenForAuthChanges();
-
-  await checkExistingSession();
 }
 
 startApplication();
