@@ -1378,8 +1378,12 @@ document.getElementById("loginForm")
       });
 
     if (error) throw error;
+    if (!data || !data.user) {
+      throw new Error("Sign-in completed without a user record. Please try again.");
+    }
 
-    // The central auth listener verifies the profile and owner membership.
+    // Only this explicit form submission may open the dashboard.
+    await activateVerifiedSession(data.user);
 
   } catch(error) {
 
@@ -1722,15 +1726,9 @@ function listenForAuthChanges() {
       return;
     }
 
-    if (event === "INITIAL_SESSION" ||
-        event === "SIGNED_IN" ||
-        event === "TOKEN_REFRESHED" ||
-        event === "USER_UPDATED") {
-      if (session && session.user && !recoveryMode) {
-        // Defer database requests until Supabase releases its auth callback lock.
-        Promise.resolve().then(() => activateVerifiedSession(session.user));
-      }
-    }
+    // Deliberately ignore INITIAL_SESSION, SIGNED_IN, TOKEN_REFRESHED and
+    // USER_UPDATED here. A saved session must never bypass the sign-in form.
+    // Dashboard activation happens only after the user submits loginForm.
   });
 }
 
@@ -1739,6 +1737,14 @@ function listenForAuthChanges() {
 function startApplication() {
   const initialized = initializeSupabase();
   if (!initialized) return;
+
+  // Always begin at the login screen, even if this browser has a saved session.
+  activeSessionUserId = null;
+  sessionActivationToken++;
+  dashboardPage.classList.add("hidden");
+  authPage.classList.remove("hidden");
+  showScreen("loginScreen");
+
   listenForAuthChanges();
 }
 
