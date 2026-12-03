@@ -1072,7 +1072,7 @@ button {cursor:pointer;}
         </p>
       </article>
 
-      <article class="more-card">
+      <article class="more-card" id="openSettingsSecurity" role="button" tabindex="0" aria-label="Open Settings and Security" style="cursor:pointer;">
         <div class="more-icon">🔐</div>
         <h3>Settings & Security</h3>
         <p>
@@ -1098,6 +1098,18 @@ button {cursor:pointer;}
   OCHII GLOBAL HOLDINGS LTD. · STRATEGIC CAPITAL & INNOVATION<br>
   BUILDING TOMORROW TOGETHER
 </footer>
+
+
+  <!-- SETTINGS & SECURITY -->
+  <section id="settingsSecurityView" class="dashboard-view">
+    <div class="section-heading"><h2>Settings & Security</h2><span>Account protection</span></div>
+    <div class="content-panel"><h3>Account identity</h3><p id="settingsIdentity">Loading verified account details…</p><p id="settingsRole" class="metric-status">Access role is verified during sign-in.</p></div>
+    <div class="content-panel"><h3>Password & recovery</h3><p>Request a password reset link by email. Your current password is never displayed here.</p><button class="secondary-btn" id="settingsPasswordReset" type="button">Send password reset email</button><p id="settingsPasswordStatus" role="status" aria-live="polite"></p></div>
+    <div class="content-panel"><h3>Session management</h3><p>This preview requires a fresh email and password sign-in when you return. Signing out ends the active Supabase session.</p><button class="secondary-btn" id="settingsSignOut" type="button">Sign out of OGH</button></div>
+    <div class="content-panel"><h3>Access and governance</h3><p>Preview access is granted only after email confirmation, profile verification and an active parent-level OGH owner membership check.</p><p class="metric-status">Verified at sign-in · Read-only corporate registry</p><p>Role administration, subsidiary-level permissions and audit-log browsing are not yet available in this dashboard.</p></div>
+    <div class="foundation-note"><strong>Security boundary:</strong> This page displays checks performed by the application. Supabase policies and database permissions remain the enforcement layer; this page does not change them.</div>
+    <button class="secondary-btn" id="settingsBack" type="button">← Back to More</button>
+  </section>
 
 <!-- FIXED BOTTOM NAVIGATION -->
 
@@ -1228,7 +1240,8 @@ function openDashboardView(viewId) {
     "homeView",
     "businessesView",
     "reportsView",
-    "moreView"
+    "moreView",
+    "settingsSecurityView"
   ];
 
   if (!allowedViews.includes(viewId)) return;
@@ -1248,7 +1261,7 @@ function openDashboardView(viewId) {
   }
 
   const selectedButton = document.querySelector(
-    '.nav-item[data-view="' + viewId + '"]'
+    '.nav-item[data-view="' + (viewId === "settingsSecurityView" ? "moreView" : viewId) + '"]'
   );
 
   if (selectedButton) {
@@ -1265,6 +1278,44 @@ document.querySelectorAll(".nav-item[data-view]").forEach(button => {
   button.addEventListener("click",function() {
     openDashboardView(this.getAttribute("data-view"));
   });
+});
+
+const settingsCard = document.getElementById("openSettingsSecurity");
+function openSettingsSecurity() {
+  document.getElementById("settingsIdentity").textContent = document.getElementById("welcomeUser").textContent || "Verified account";
+  document.getElementById("settingsRole").textContent = "Parent-level OGH owner · Active membership verified at sign-in";
+  document.getElementById("settingsPasswordStatus").textContent = "";
+  openDashboardView("settingsSecurityView");
+}
+if (settingsCard) {
+  settingsCard.addEventListener("click", openSettingsSecurity);
+  settingsCard.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openSettingsSecurity();
+    }
+  });
+}
+document.getElementById("settingsBack").addEventListener("click", () => openDashboardView("moreView"));
+document.getElementById("settingsSignOut").addEventListener("click", () => document.getElementById("logoutButton").click());
+document.getElementById("settingsPasswordReset").addEventListener("click", async () => {
+  const status = document.getElementById("settingsPasswordStatus");
+  const button = document.getElementById("settingsPasswordReset");
+  button.disabled = true;
+  status.textContent = "Requesting password reset…";
+  try {
+    const { data, error: userError } = await client.auth.getUser();
+    if (userError) throw userError;
+    const email = data && data.user && data.user.email;
+    if (!email) throw new Error("The signed-in email could not be verified. Please sign in again.");
+    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: SITE_URL });
+    if (error) throw error;
+    status.textContent = "If the account is eligible, a password reset email has been sent. Check your inbox.";
+  } catch (error) {
+    status.textContent = "Password reset request failed: " + getErrorMessage(error);
+  } finally {
+    button.disabled = false;
+  }
 });
 
 /* INITIALIZE SUPABASE */
